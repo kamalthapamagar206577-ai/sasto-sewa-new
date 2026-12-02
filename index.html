@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SASTO SEWA</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f4f6fa;color:#172033}
@@ -12,7 +13,7 @@ header{background:#101827;color:white;padding:20px}
 .logo{font-size:28px;color:#f7c948;font-weight:bold}
 .hero{padding:35px 20px;background:linear-gradient(120deg,#172554,#2563eb);color:white}
 input,select{padding:13px;width:100%;margin:8px 0;border:1px solid #ccc;border-radius:8px}
-button{background:#f5bd35;border:0;padding:12px;border-radius:8px;font-weight:bold}
+button{background:#f5bd35;border:0;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer}
 section{padding:20px}
 .products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card{background:white;border-radius:12px;padding:14px}
@@ -20,9 +21,16 @@ section{padding:20px}
 .price{font-weight:bold;color:green}
 .panel{background:white;padding:15px;border-radius:12px}
 nav a{color:white;margin-right:12px}
+.auth{background:white;padding:18px;border-radius:12px;margin:15px 0}
+.auth button{margin:4px}
+#userInfo{color:green;font-weight:bold}
+.hidden{display:none}
 </style>
+
 </head>
+
 <body>
+
 <header>
 <div class="logo">SASTO SEWA</div>
 <p>Nepal Online Marketplace</p>
@@ -31,13 +39,47 @@ nav a{color:white;margin-right:12px}
 <a href="#products">Products</a>
 <a href="#seller">Sell</a>
 <a href="#cart">Cart 🛒</a>
+<a href="#account">Account</a>
 </nav>
 </header>
+
+<!-- HOME -->
 <div class="hero" id="home">
 <h1>सबै सामान एउटै ठाउँमा!</h1>
 <p>किन्नुहोस्, बेच्नुहोस् र बचत गर्नुहोस्।</p>
 <input id="search" placeholder="सामान खोज्नुहोस्..." oninput="showProducts()">
 </div>
+
+<!-- ACCOUNT -->
+<section id="account">
+<h2>My Account</h2>
+
+<div class="auth">
+
+<div id="authForms">
+
+<h3 id="authTitle">Create New Account</h3>
+
+<input id="email" type="email" placeholder="Email Address">
+
+<input id="password" type="password" placeholder="Password (कम्तीमा 6 अक्षर)">
+
+<button onclick="signup()">Signup</button>
+<button onclick="login()">Login</button>
+
+<p id="authMessage"></p>
+
+</div>
+
+<div id="loggedIn" class="hidden">
+<p id="userInfo"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+</div>
+</section>
+
+<!-- CATEGORIES -->
 <section>
 <h2>Categories</h2>
 <button onclick="filter('All')">All</button>
@@ -45,63 +87,285 @@ nav a{color:white;margin-right:12px}
 <button onclick="filter('Electronics')">Electronics</button>
 <button onclick="filter('Gift')">Gift</button>
 </section>
+
+<!-- PRODUCTS -->
 <section id="products">
 <h2>Products</h2>
 <div class="products" id="list"></div>
 </section>
+
+<!-- CART -->
 <section id="cart">
 <h2>My Cart</h2>
 <div class="panel" id="cartbox">Cart खाली छ।</div>
 </section>
+
+<!-- SELLER -->
 <section id="seller">
 <h2>Become a Seller</h2>
 <div class="panel">
+
+<p>सामान बेच्न पहिले Login गर्नुहोस्।</p>
+
 <input id="pname" placeholder="Product name">
 <input id="pprice" type="number" placeholder="Price NPR">
+
 <select id="pcat">
-<option>Fashion</option><option>Electronics</option><option>Gift</option>
+<option>Fashion</option>
+<option>Electronics</option>
+<option>Gift</option>
 </select>
-<select id="ptype"><option>New</option><option>Used</option></select>
+
+<select id="ptype">
+<option>New</option>
+<option>Used</option>
+</select>
+
 <button onclick="addProduct()">Add Product</button>
 <p id="notice"></p>
 </div>
 </section>
+
 <footer style="background:#101827;color:white;text-align:center;padding:25px">
-<h2>SASTO SEWA</h2><p>Buy • Sell • Save</p>
+<h2>SASTO SEWA</h2>
+<p>Buy • Sell • Save</p>
 </footer>
+
+<!-- SUPABASE LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
+// 1. SUPABASE CONNECTION
+
+const SUPABASE_URL = "https://gdtmmnoidfxevdyhpmhq.supabase.co";
+
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const supabaseClient = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+// 2. AUTHENTICATION
+
+async function signup(){
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+const message = document.getElementById("authMessage");
+
+if(!email || password.length < 6){
+message.textContent = "सही Email र कम्तीमा 6 अक्षरको Password राख्नुहोस्।";
+return;
+}
+
+message.textContent = "कृपया पर्खनुहोस्...";
+
+const {data,error} = await supabaseClient.auth.signUp({
+email: email,
+password: password
+});
+
+if(error){
+message.textContent = error.message;
+return;
+}
+
+if(data.session){
+message.textContent = "Signup सफल भयो!";
+}else{
+message.textContent = "Signup सफल भयो। Email मा आएको Confirmation Link खोल्नुहोस्।";
+}
+}
+
+async function login(){
+
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+const message = document.getElementById("authMessage");
+
+if(!email || !password){
+message.textContent = "Email र Password राख्नुहोस्।";
+return;
+}
+
+message.textContent = "Login हुँदैछ...";
+
+const {error} = await supabaseClient.auth.signInWithPassword({
+email: email,
+password: password
+});
+
+if(error){
+message.textContent = error.message;
+return;
+}
+
+message.textContent = "Login सफल भयो!";
+}
+
+async function logout(){
+
+const {error} = await supabaseClient.auth.signOut();
+
+if(error){
+alert(error.message);
+}
+}
+
+// 3. CHECK LOGIN STATUS
+
+function updateAccount(session){
+
+const forms = document.getElementById("authForms");
+const loggedIn = document.getElementById("loggedIn");
+const userInfo = document.getElementById("userInfo");
+
+if(session){
+
+forms.classList.add("hidden");
+loggedIn.classList.remove("hidden");
+
+userInfo.textContent = "Login भएको Email: " + session.user.email;
+
+}else{
+
+forms.classList.remove("hidden");
+loggedIn.classList.add("hidden");
+
+}
+}
+
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+updateAccount(session);
+});
+
+async function checkSession(){
+
+const {data,error} = await supabaseClient.auth.getSession();
+
+if(!error){
+updateAccount(data.session);
+}
+
+}
+
+// 4. PRODUCTS
+
 let products=[
 {name:"Hoodie",price:1200,cat:"Fashion",type:"New",icon:"👕"},
 {name:"Earbuds",price:1800,cat:"Electronics",type:"New",icon:"🎧"},
 {name:"Bouquet",price:700,cat:"Gift",type:"New",icon:"💐"}
 ];
-let cart=[],category="All";
-function showProducts(){
-let q=document.getElementById("search").value.toLowerCase();
-let items=products.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q));
-document.getElementById("list").innerHTML=items.map(p=>`
-<div class="card"><div class="photo">${p.icon}</div>
-<b>${p.name}</b><p>${p.type}</p><p class="price">Rs. ${p.price}</p>
-<button onclick="addCart('${p.name}')">Add to Cart</button></div>`).join("");
+
+let cart=[];
+let category="All";
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,function(c){
+return {
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c];
+});
 }
-function filter(c){category=c;showProducts()}
-function addCart(n){cart.push(products.find(p=>p.name===n));showCart()}
+
+function showProducts(){
+
+let q=document.getElementById("search").value.toLowerCase();
+
+let items=products
+.map((p,i)=>({...p,index:i}))
+.filter(p=>
+(category==="All"||p.cat===category) &&
+p.name.toLowerCase().includes(q)
+);
+
+document.getElementById("list").innerHTML=items.map(p=>`
+<div class="card">
+<div class="photo">${escapeHTML(p.icon)}</div>
+<b>${escapeHTML(p.name)}</b>
+<p>${escapeHTML(p.type)}</p>
+<p class="price">Rs. ${p.price}</p>
+<button onclick="addCart(${p.index})">Add to Cart</button>
+</div>
+`).join("");
+
+}
+
+function filter(c){
+category=c;
+showProducts();
+}
+
+// 5. CART
+
+function addCart(index){
+
+cart.push(products[index]);
+showCart();
+
+}
+
 function showCart(){
+
 let total=cart.reduce((s,p)=>s+p.price,0);
+
 document.getElementById("cartbox").innerHTML=
-cart.map(p=>p.name+" Rs."+p.price).join("<br>")+
+cart.map(p=>escapeHTML(p.name)+" Rs."+p.price).join("<br>")+
 "<hr>Total: Rs."+total+
 "<br><button onclick='alert(\"Demo order only\")'>Checkout</button>";
+
 }
-function addProduct(){
-let name=document.getElementById("pname").value;
+
+// 6. ADD PRODUCT
+
+async function addProduct(){
+
+const {data,error} = await supabaseClient.auth.getSession();
+
+if(error || !data.session){
+alert("सामान बेच्न पहिले Login गर्नुहोस्।");
+return;
+}
+
+let name=document.getElementById("pname").value.trim();
 let price=Number(document.getElementById("pprice").value);
-if(!name||price<=0){alert("सही विवरण राख्नुहोस्");return}
-products.push({name,price,cat:document.getElementById("pcat").value,type:document.getElementById("ptype").value,icon:"📦"});
-document.getElementById("notice").innerText="Demo मा सामान थपियो।";
-showProducts();
+
+if(!name || price<=0){
+alert("सही विवरण राख्नुहोस्");
+return;
 }
+
+products.push({
+name:name,
+price:price,
+cat:document.getElementById("pcat").value,
+type:document.getElementById("ptype").value,
+icon:"📦"
+});
+
 showProducts();
+
+document.getElementById("notice").textContent="Product थपियो!";
+
+document.getElementById("pname").value="";
+document.getElementById("pprice").value="";
+
+}
+
+// 7. START WEBSITE
+
+checkSession();
+showProducts();
+
 </script>
+
 </body>
 </html>
