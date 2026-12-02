@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SASTO SEWA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f6fa;color:#172033}
+header{background:#101827;color:white;padding:20px}
+.logo{font-size:28px;color:#f7c948;font-weight:bold}
+.hero{padding:35px 20px;background:linear-gradient(120deg,#172554,#2563eb);color:white}
+input,select{padding:13px;width:100%;margin:8px 0;border:1px solid #ccc;border-radius:8px}
+button{background:#f5bd35;border:0;padding:12px;border-radius:8px;font-weight:bold}
+section{padding:20px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;border-radius:12px;padding:14px}
+.photo{font-size:45px;text-align:center;background:#eee;padding:20px}
+.price{font-weight:bold;color:green}
+.panel{background:white;padding:15px;border-radius:12px}
+nav a{color:white;margin-right:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">SASTO SEWA</div>
+<p>Nepal Online Marketplace</p>
+<nav>
+<a href="#home">Home</a>
+<a href="#products">Products</a>
+<a href="#seller">Sell</a>
+<a href="#cart">Cart 🛒</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>सबै सामान एउटै ठाउँमा!</h1>
+<p>किन्नुहोस्, बेच्नुहोस् र बचत गर्नुहोस्।</p>
+<input id="search" placeholder="सामान खोज्नुहोस्..." oninput="showProducts()">
+</div>
+
+<section>
+<h2>Categories</h2>
+<button onclick="filter('All')">All</button>
+<button onclick="filter('Fashion')">Fashion</button>
+<button onclick="filter('Electronics')">Electronics</button>
+<button onclick="filter('Gift')">Gift</button>
+</section>
+
+<section id="products">
+<h2>Products</h2>
+<div class="products" id="list"></div>
+</section>
+
+<section id="cart">
+<h2>My Cart</h2>
+<div class="panel" id="cartbox">Cart खाली छ।</div>
+</section>
+
+<section id="seller">
+<h2>Become a Seller</h2>
+<div class="panel">
+<input id="pname" placeholder="Product name">
+<input id="pprice" type="number" placeholder="Price NPR">
+<select id="pcat">
+<option>Fashion</option>
+<option>Electronics</option>
+<option>Gift</option>
+</select>
+<select id="ptype">
+<option>New</option>
+<option>Used</option>
+</select>
+<button onclick="addProduct()">Add Product</button>
+<p id="notice"></p>
+</div>
+</section>
+
+<footer style="background:#101827;color:white;text-align:center;padding:25px">
+<h2>SASTO SEWA</h2>
+<p>Buy • Sell • Save</p>
+</footer>
+
+<script>
+let products=[
+{name:"Hoodie",price:1200,cat:"Fashion",type:"New",icon:"👕"},
+{name:"Earbuds",price:1800,cat:"Electronics",type:"New",icon:"🎧"},
+{name:"Bouquet",price:700,cat:"Gift",type:"New",icon:"💐"}
+];
+let cart=[];
+let category="All";
+
+function showProducts(){
+let q=document.getElementById("search").value.toLowerCase();
+let items=products.filter(p=>(category==="All"||p.cat===category)&&p.name.toLowerCase().includes(q));
+document.getElementById("list").innerHTML=items.map(p=>`
+<div class="card">
+<div class="photo">${p.icon}</div>
+<b>${p.name}</b>
+<p>${p.type}</p>
+<p class="price">Rs. ${p.price}</p>
+<button onclick="addCart('${p.name}')">Add to Cart</button>
+</div>`).join("");
+}
+function filter(c){category=c;showProducts()}
+function addCart(name){
+cart.push(products.find(p=>p.name===name));
+showCart();
+}
+function showCart(){
+let total=cart.reduce((s,p)=>s+p.price,0);
+document.getElementById("cartbox").innerHTML=
+cart.map(p=>p.name+" Rs."+p.price).join("<br>")+
+"<hr>Total: Rs."+total+
+"<br><button onclick='alert(\"Demo order only\")'>Checkout</button>";
+}
+function addProduct(){
+let name=document.getElementById("pname").value;
+let price=Number(document.getElementById("pprice").value);
+if(!name||price<=0){alert("सही विवरण राख्नुहोस्");return}
+products.push({name,price,cat:document.getElementById("pcat").value,type:document.getElementById("ptype").value,icon:"📦"});
+document.getElementById("notice").innerText="Demo मा सामान थपियो।";
+showProducts();
+}
+showProducts();
+</script>
+</body>
+</html>
